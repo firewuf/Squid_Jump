@@ -1,7 +1,10 @@
 import pygame
 from abc import ABC, abstractmethod
+from pathlib import Path
 
-sprite_sheet_image = pygame.image.load("smg_spritesheet.png")
+# Load sprite sheet from same directory as this script (pygame.init must be called first)
+_sprite_path = Path(__file__).parent / "smg_spritesheet.png"
+sprite_sheet_image = pygame.image.load(str(_sprite_path))
 sprite_bg_color = (51, 0, 51)
 
 
@@ -24,12 +27,13 @@ class Squid(Actor):
 
     def __init__(self):
         self.sprite_states: list[pygame.Surface] = []
-        calc_width = lambda sprite_num: (2 * (sprite_num + 1)) + (
-            Squid.width * sprite_num
-        )
+        # Sprite strip: 16x16 frames with 2px gap, starting at (2, 2)
         for s in range(7):
             sprite = pygame.Surface((Squid.width, Squid.height)).convert_alpha()
-            sprite.blit(sprite_sheet_image, (0, 0), (2, 2, calc_width(s), Squid.height))
+            sprite.fill((0, 0, 0, 0))
+            src_x = 2 + s * 18  # 16px frame + 2px gap
+            sprite.blit(sprite_sheet_image, (0, 0), (src_x, 2, Squid.width, Squid.height))
+            sprite.set_colorkey(sprite_bg_color)
             self.sprite_states.append(sprite)
 
     def get_resting_state(self):
